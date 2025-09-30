@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Edu2Job - Job Role Prediction</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Animated background elements */
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.1) 0%, transparent 50%);
+      animation: backgroundShift 20s ease-in-out infinite;
+    }
+
+    @keyframes backgroundShift {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.8; }
+    }
+
+    /* Enhanced Header */
+    .header {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(25px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 25px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 
+        0 10px 40px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      z-index: 100;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.6), transparent);
+    }
+
+    .logo {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .logo:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+
+    .logo i {
+      color: #667eea;
+      font-size: 28px;
+      filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.3));
+      transition: all 0.3s ease;
+    }
+
+    .logo:hover i {
+      transform: rotate(5deg) scale(1.1);
+      filter: drop-shadow(0 0 15px rgba(102, 126, 234, 0.5));
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 25px;
+      align-items: center;
+    }
+
+    .nav-link {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 10px 20px;
+      border-radius: 15px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      transition: left 0.5s;
+    }
+
+    .nav-link:hover::before {
+      left: 100%;
+    }
+
+    .nav-link:hover {
+      color: #ffffff;
+      background: rgba(102, 126, 234, 0.15);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+    }
+
+    .nav-link.active {
+      background: rgba(102, 126, 234, 0.2);
+      color: #a78bfa;
+      border: 1px solid rgba(102, 126, 234, 0.3);
+    }
+
+    .user-section {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .user-greeting {
+      background: rgba(102, 126, 234, 0.12);
+      color: #a78bfa;
+      padding: 14px 24px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      border: 1px solid rgba(102, 126, 234, 0.25);
+      backdrop-filter: blur(15px);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .user-greeting::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      transition: left 0.5s;
+    }
+
+    .user-greeting:hover::before {
+      left: 100%;
+    }
+
+    .user-greeting:hover {
+      background: rgba(102, 126, 234, 0.18);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .user-greeting i {
+      font-size: 16px;
+      filter: drop-shadow(0 0 5px rgba(167, 139, 250, 0.3));
+    }
+
+    .logout-btn {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      padding: 12px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .logout-btn:hover {
+      background: rgba(239, 68, 68, 0.2);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+    }
+
+    /* Main Layout */
+    .main-layout {
+      display: flex;
+      flex: 1;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 100px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 0;
+      gap: 40px;
+    }
+
+    .sidebar-icon {
+      width: 50px;
+      height: 50px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar-icon::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      transition: left 0.5s;
+    }
+
+    .sidebar-icon:hover::before {
+      left: 100%;
+    }
+
+    .sidebar-icon.active {
+      background: rgba(102, 126, 234, 0.2);
+      color: #a78bfa;
+      border-color: rgba(102, 126, 234, 0.3);
+      transform: scale(1.1);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .sidebar-icon:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .content-container {
+      max-width: 700px;
+      width: 100%;
+    }
+
+    /* Prediction Card */
+    .prediction-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 50px;
+      color: white;
+      box-shadow: 
+        0 25px 50px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .prediction-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.5), transparent);
+    }
+
+    .prediction-header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .prediction-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 25px;
+      box-shadow: 
+        0 15px 30px rgba(102, 126, 234, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .prediction-icon::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      animation: shimmer 3s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+      100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    }
+
+    .prediction-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 15px;
+      background: linear-gradient(135deg, #ffffff, #a0aec0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .prediction-subtitle {
+      font-size: 18px;
+      opacity: 0.8;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* Form */
+    .prediction-form {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-label {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      opacity: 0.9;
+      color: rgba(255, 255, 255, 0.9);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 16px 20px;
+      color: white;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #667eea;
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 
+        0 0 0 4px rgba(102, 126, 234, 0.2),
+        0 8px 25px rgba(102, 126, 234, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .form-input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* Ensure username input is properly styled */
+    #username {
+      pointer-events: auto !important;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      -moz-user-select: text !important;
+      -ms-user-select: text !important;
+    }
+
+    /* Dropdown Container */
+    .dropdown-container {
+      position: relative;
+    }
+
+    .dropdown-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 1000;
+      display: none;
+      margin-top: 4px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      pointer-events: auto;
+    }
+
+    .dropdown-list.show {
+      display: block;
+      animation: slideDown 0.2s ease-out;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dropdown-item {
+      padding: 12px 16px;
+      color: rgba(255, 255, 255, 0.9);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 14px;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      pointer-events: auto;
+      position: relative;
+      z-index: 1001;
+    }
+
+    .dropdown-item:last-child {
+      border-bottom: none;
+    }
+
+    .dropdown-item:hover {
+      background: rgba(102, 126, 234, 0.2);
+      color: #a78bfa;
+    }
+
+    .dropdown-item.highlighted {
+      background: rgba(102, 126, 234, 0.3);
+      color: #a78bfa;
+    }
+
+    /* Skills Input */
+    .skills-container {
+      position: relative;
+    }
+
+    .skills-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .skill-tag {
+      background: rgba(102, 126, 234, 0.2);
+      color: #a78bfa;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(102, 126, 234, 0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    .skill-tag .remove {
+      cursor: pointer;
+      opacity: 0.7;
+      transition: opacity 0.3s ease;
+      font-weight: bold;
+    }
+
+    .skill-tag .remove:hover {
+      opacity: 1;
+      color: #ef4444;
+    }
+
+    /* Predict Button */
+    .predict-button {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 20px 40px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: all 0.3s ease;
+      margin-top: 30px;
+      box-shadow: 
+        0 15px 35px rgba(102, 126, 234, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      position: relative;
+      overflow: hidden;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .predict-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .predict-button:hover::before {
+      left: 100%;
+    }
+
+    .predict-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 
+        0 20px 45px rgba(102, 126, 234, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .predict-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Results Section */
+    .results-section {
+      margin-top: 40px;
+      padding-top: 40px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: none;
+    }
+
+    .results-section.show {
+      display: block;
+      animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 25px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .result-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: #a78bfa;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .result-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .confidence-bar {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 15px;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      border-radius: 6px;
+      transition: width 1.5s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .confidence-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    /* Predictions Grid */
+    .predictions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+
+    .prediction-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 25px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      margin-bottom: 15px;
+    }
+
+    .prediction-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+
+    .prediction-item:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    .prediction-rank {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: white;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .prediction-rank.first {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+    }
+
+    .prediction-rank.second {
+      background: linear-gradient(135deg, #9ca3af, #6b7280);
+      box-shadow: 0 0 20px rgba(156, 163, 175, 0.4);
+    }
+
+    .prediction-rank.third {
+      background: linear-gradient(135deg, #cd7f32, #b8860b);
+      box-shadow: 0 0 20px rgba(205, 127, 50, 0.4);
+    }
+
+    .prediction-role {
+      font-size: 20px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 8px;
+      margin-right: 60px;
+    }
+
+    .prediction-confidence {
+      font-size: 18px;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 15px;
+    }
+
+    .prediction-score {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 15px;
+    }
+
+    .prediction-bar {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 5px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .prediction-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4facfe, #00f2fe);
+      border-radius: 5px;
+      transition: width 1.5s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .prediction-bar-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    .top-prediction-card {
+      background: rgba(102, 126, 234, 0.1);
+      border: 2px solid rgba(102, 126, 234, 0.3);
+      border-radius: 20px;
+      padding: 30px;
+      margin-top: 30px;
+      text-align: center;
+      backdrop-filter: blur(15px);
+    }
+
+    /* Loading */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid rgba(255, 255, 255, 0.1);
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    /* Alert Messages */
+    .alert {
+      padding: 16px 20px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      font-size: 14px;
+      display: none;
+      backdrop-filter: blur(10px);
+    }
+
+    .alert.show {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .alert-success {
+      background: rgba(34, 197, 94, 0.1);
+      color: #22c55e;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .main-content {
+        padding: 20px;
+      }
+      
+      .prediction-card {
+        padding: 30px 20px;
+      }
+
+      .predictions-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .prediction-item {
+        padding: 25px 20px;
+      }
+
+      .prediction-role {
+        font-size: 20px;
+      }
+
+      .prediction-confidence {
+        font-size: 16px;
+      }
+
+      .sidebar {
+        width: 80px;
+      }
+
+      .sidebar-icon {
+        width: 45px;
+        height: 45px;
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Enhanced Header -->
+  <div class="header">
+    <div class="logo">
+      <i class="fas fa-graduation-cap"></i>
+      Edu2Job
+    </div>
+    
+    <div class="header-nav">
+      <div class="nav-links">
+        <a href="/profile_front" class="nav-link" title="Profile Management">
+          <i class="fas fa-user-edit"></i>
+          Profile
+        </a>
+        <a href="/prediction_page" class="nav-link active" title="Make New Prediction">
+          <i class="fas fa-plus-circle"></i>
+          Predict
+        </a>
+        <a href="/prediction_history" class="nav-link" title="View Prediction History">
+          <i class="fas fa-history"></i>
+          History
+        </a>
+      </div>
+    </div>
+    
+    <div class="user-section">
+      <div class="user-greeting">
+        <i class="fas fa-user-circle"></i>
+        <span>Welcome back!</span>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Logout">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="main-layout">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-icon" title="Profile" onclick="window.location.href='/profile_front'">
+        <i class="fas fa-user"></i>
+      </div>
+      <div class="sidebar-icon active" title="Add Prediction">
+        <i class="fas fa-plus"></i>
+      </div>
+      <div class="sidebar-icon" title="Prediction History" onclick="window.location.href='/prediction_history'">
+        <i class="fas fa-history"></i>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="content-container">
+        <div class="prediction-card">
+          <div class="prediction-header">
+            <div class="prediction-icon">
+              <i class="fas fa-edit"></i>
+            </div>
+            <div class="prediction-title">Job Role Prediction</div>
+            <div class="prediction-subtitle">Get your predicted job role</div>
+          </div>
+
+          <div id="alert-container"></div>
+
+          <form id="predictionForm" class="prediction-form">
+            <div class="form-group">
+              <label class="form-label">Username</label>
+              <input type="text" class="form-input" id="username" name="username" placeholder="Enter your username" required autocomplete="username">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">CGPA</label>
+              <input type="number" step="0.01" min="0" max="10" class="form-input" id="cgpa" placeholder="Enter your CGPA">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Degree</label>
+              <div class="dropdown-container">
+                <input type="text" class="form-input" id="degree" placeholder="Select or type degree" autocomplete="off">
+                <div class="dropdown-list" id="degree-dropdown"></div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Major</label>
+              <div class="dropdown-container">
+                <input type="text" class="form-input" id="major" placeholder="Select or type major" autocomplete="off">
+                <div class="dropdown-list" id="major-dropdown"></div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                Skills
+                <i class="fas fa-star" style="font-size: 10px; color: #a78bfa;"></i>
+              </label>
+              <div class="skills-container">
+                <div class="skills-tags" id="skills-tags"></div>
+                <div class="dropdown-container">
+                  <input type="text" class="form-input" id="skills-input" placeholder="Type skill and press Enter or comma" autocomplete="off">
+                  <div class="dropdown-list" id="skills-dropdown"></div>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="predict-button" id="predictBtn">
+              <i class="fas fa-check"></i>
+              Predict
+            </button>
+          </form>
+
+          <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div class="loading-text">Analyzing your profile...</div>
+          </div>
+
+          <div class="results-section" id="results">
+            <div class="results-header">
+              <h3 style="color: #667eea; font-size: 24px; margin-bottom: 30px; text-align: center;">
+                <i class="fas fa-trophy" style="margin-right: 10px;"></i>
+                Top 3 Career Predictions
+              </h3>
+            </div>
+            
+            <div class="predictions-grid" id="predictionsGrid">
+              <!-- Top 3 predictions will be displayed here -->
+            </div>
+            
+            <div class="top-prediction-card" id="topPredictionCard" style="display: none;">
+              <div class="result-title">
+                <i class="fas fa-crown" style="color: #fbbf24;"></i>
+                Best Match
+              </div>
+              <div class="result-value" id="jobRole">—</div>
+              <div class="confidence-bar">
+                <div class="confidence-fill" id="confidenceBar"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const authToken = sessionStorage.getItem('jwt');
+    let skills = [];
+
+    // Logout function
+    function logout() {
+      sessionStorage.removeItem('jwt');
+      window.location.href = '/login_page';
+    }
+
+    // Dataset options
+    const datasetOptions = {
+      degrees: ['B.Sc', 'B.Tech', 'M.Sc', 'M.Tech', 'MBA'],
+      majors: ['Computer Science', 'Economics', 'Electrical', 'Finance', 'Mechanical'],
+      skills: ['Accounting', 'AutoCAD', 'C', 'C++', 'Circuit Design', 'Data Analysis', 'Econometrics', 'Embedded Systems', 'Excel', 'Financial Modeling', 'Java', 'MATLAB', 'Machine Learning', 'Python', 'R', 'Risk Analysis', 'SQL', 'SolidWorks', 'Statistics', 'Thermodynamics', 'VHDL'],
+      industries: ['Education', 'Finance', 'IT', 'Manufacturing', 'Research']
+    };
+
+    // Dropdown functionality
+    function createDropdown(inputId, dropdownId, options) {
+      const input = document.getElementById(inputId);
+      const dropdown = document.getElementById(dropdownId);
+      let selectedIndex = -1;
+
+      function showDropdown() {
+        dropdown.innerHTML = '';
+        const value = input.value.toLowerCase();
+        const filteredOptions = options.filter(option => 
+          option.toLowerCase().includes(value)
+        );
+
+        if (filteredOptions.length > 0) {
+          filteredOptions.forEach((option, index) => {
+            const item = document.createElement('div');
+            item.className = 'dropdown-item';
+            item.textContent = option;
+            item.addEventListener('mousedown', (e) => {
+              e.preventDefault(); // Prevent blur event
+              input.value = option;
+              hideDropdown();
+            });
+            dropdown.appendChild(item);
+          });
+          dropdown.classList.add('show');
+        } else {
+          hideDropdown();
+        }
+      }
+
+      function hideDropdown() {
+        dropdown.classList.remove('show');
+        selectedIndex = -1;
+      }
+
+      function navigateDropdown(direction) {
+        const items = dropdown.querySelectorAll('.dropdown-item');
+        if (items.length === 0) return;
+
+        items.forEach(item => item.classList.remove('highlighted'));
+        
+        if (direction === 'down') {
+          selectedIndex = Math.min(selectedIndex + 1, items.length - 1);
+        } else if (direction === 'up') {
+          selectedIndex = Math.max(selectedIndex - 1, -1);
+        }
+
+        if (selectedIndex >= 0) {
+          items[selectedIndex].classList.add('highlighted');
+          items[selectedIndex].scrollIntoView({ block: 'nearest' });
+        }
+      }
+
+      function selectHighlighted() {
+        const items = dropdown.querySelectorAll('.dropdown-item');
+        if (selectedIndex >= 0 && items[selectedIndex]) {
+          input.value = items[selectedIndex].textContent;
+          hideDropdown();
+        }
+      }
+
+      // Event listeners
+      input.addEventListener('input', showDropdown);
+      input.addEventListener('focus', showDropdown);
+      input.addEventListener('blur', (e) => {
+        // Check if the blur is caused by clicking on a dropdown item
+        const relatedTarget = e.relatedTarget;
+        if (relatedTarget && relatedTarget.classList.contains('dropdown-item')) {
+          return; // Don't hide dropdown if clicking on an item
+        }
+        setTimeout(hideDropdown, 150);
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (!dropdown.classList.contains('show')) return;
+
+        switch (e.key) {
+          case 'ArrowDown':
+            e.preventDefault();
+            navigateDropdown('down');
+            break;
+          case 'ArrowUp':
+            e.preventDefault();
+            navigateDropdown('up');
+            break;
+          case 'Enter':
+            e.preventDefault();
+            selectHighlighted();
+            break;
+          case 'Escape':
+            hideDropdown();
+            break;
+        }
+      });
+
+      // Hide dropdown when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+          hideDropdown();
+        }
+      });
+    }
+
+    // Show alert function
+    function showAlert(message, type) {
+      const container = document.getElementById('alert-container');
+      container.innerHTML = `
+        <div class="alert alert-${type} show">
+          <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+          ${message}
+        </div>
+      `;
+      
+      setTimeout(() => {
+        container.innerHTML = '';
+      }, 5000);
+    }
+
+    // Update skills display
+    function updateSkillsDisplay() {
+      const container = document.getElementById('skills-tags');
+      container.innerHTML = skills.map(skill => `
+        <div class="skill-tag">
+          ${skill}
+          <span class="remove" onclick="removeSkill('${skill}')">×</span>
+        </div>
+      `).join('');
+    }
+
+    // Add skill
+    function addSkill(skill) {
+      skill = skill.trim();
+      if (skill && !skills.includes(skill)) {
+        skills.push(skill);
+        updateSkillsDisplay();
+      }
+    }
+
+    // Remove skill
+    function removeSkill(skill) {
+      skills = skills.filter(s => s !== skill);
+      updateSkillsDisplay();
+    }
+
+    // Skills input handling with dropdown
+    function setupSkillsInput() {
+      const skillsInput = document.getElementById('skills-input');
+      const skillsDropdown = document.getElementById('skills-dropdown');
+      let selectedIndex = -1;
+
+      function showSkillsDropdown() {
+        skillsDropdown.innerHTML = '';
+        const value = skillsInput.value.toLowerCase();
+        const filteredSkills = datasetOptions.skills.filter(skill => 
+          skill.toLowerCase().includes(value) && !skills.includes(skill)
+        );
+
+        if (filteredSkills.length > 0) {
+          filteredSkills.forEach((skill, index) => {
+            const item = document.createElement('div');
+            item.className = 'dropdown-item';
+            item.textContent = skill;
+            item.addEventListener('mousedown', (e) => {
+              e.preventDefault(); // Prevent blur event
+              addSkill(skill);
+              skillsInput.value = '';
+              hideSkillsDropdown();
+            });
+            skillsDropdown.appendChild(item);
+          });
+          skillsDropdown.classList.add('show');
+        } else {
+          hideSkillsDropdown();
+        }
+      }
+
+      function hideSkillsDropdown() {
+        skillsDropdown.classList.remove('show');
+        selectedIndex = -1;
+      }
+
+      function navigateSkillsDropdown(direction) {
+        const items = skillsDropdown.querySelectorAll('.dropdown-item');
+        if (items.length === 0) return;
+
+        items.forEach(item => item.classList.remove('highlighted'));
+        
+        if (direction === 'down') {
+          selectedIndex = Math.min(selectedIndex + 1, items.length - 1);
+        } else if (direction === 'up') {
+          selectedIndex = Math.max(selectedIndex - 1, -1);
+        }
+
+        if (selectedIndex >= 0) {
+          items[selectedIndex].classList.add('highlighted');
+          items[selectedIndex].scrollIntoView({ block: 'nearest' });
+        }
+      }
+
+      function selectHighlightedSkill() {
+        const items = skillsDropdown.querySelectorAll('.dropdown-item');
+        if (selectedIndex >= 0 && items[selectedIndex]) {
+          addSkill(items[selectedIndex].textContent);
+          skillsInput.value = '';
+          hideSkillsDropdown();
+        }
+      }
+
+      // Event listeners
+      skillsInput.addEventListener('input', showSkillsDropdown);
+      skillsInput.addEventListener('focus', showSkillsDropdown);
+      skillsInput.addEventListener('blur', (e) => {
+        // Check if the blur is caused by clicking on a dropdown item
+        const relatedTarget = e.relatedTarget;
+        if (relatedTarget && relatedTarget.classList.contains('dropdown-item')) {
+          return; // Don't hide dropdown if clicking on an item
+        }
+        setTimeout(hideSkillsDropdown, 150);
+      });
+
+      skillsInput.addEventListener('keydown', function(e) {
+        if (skillsDropdown.classList.contains('show')) {
+          switch (e.key) {
+            case 'ArrowDown':
+              e.preventDefault();
+              navigateSkillsDropdown('down');
+              break;
+            case 'ArrowUp':
+              e.preventDefault();
+              navigateSkillsDropdown('up');
+              break;
+            case 'Enter':
+              e.preventDefault();
+              selectHighlightedSkill();
+              break;
+            case 'Escape':
+              hideSkillsDropdown();
+              break;
+          }
+        } else {
+          if (e.key === 'Enter' || e.key === ',') {
+            e.preventDefault();
+            const value = this.value.trim();
+            if (value) {
+              addSkill(value);
+              this.value = '';
+            }
+          }
+        }
+      });
+
+      // Hide dropdown when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!skillsInput.contains(e.target) && !skillsDropdown.contains(e.target)) {
+          hideSkillsDropdown();
+        }
+      });
+    }
+
+    // Show loading
+    function showLoading(show) {
+      const loading = document.getElementById('loading');
+      const form = document.getElementById('predictionForm');
+      const results = document.getElementById('results');
+      const btn = document.getElementById('predictBtn');
+      
+      if (show) {
+        loading.classList.add('show');
+        form.style.display = 'none';
+        results.classList.remove('show');
+        btn.disabled = true;
+      } else {
+        loading.classList.remove('show');
+        form.style.display = 'flex';
+        btn.disabled = false;
+      }
+    }
+
+    // Display results
+    function displayResults(data) {
+      const results = document.getElementById('results');
+      const predictionsGrid = document.getElementById('predictionsGrid');
+      const topPredictionCard = document.getElementById('topPredictionCard');
+      
+      // Clear previous results
+      predictionsGrid.innerHTML = '';
+      
+      if (data.predictions && data.predictions.length > 0) {
+        // Display top 3 predictions
+        data.predictions.forEach((prediction, index) => {
+          const rankClass = index === 0 ? 'first' : index === 1 ? 'second' : 'third';
+          const rankNumber = index + 1;
+          
+          const predictionCard = document.createElement('div');
+          predictionCard.className = 'prediction-item';
+          predictionCard.style.animation = `fadeInUp 0.6s ease-out ${index * 0.2}s both`;
+          
+          predictionCard.innerHTML = `
+            <div class="prediction-rank ${rankClass}">${rankNumber}</div>
+            <div class="prediction-role">${prediction.role}</div>
+            <div class="prediction-confidence">${prediction.confidence}% Match</div>
+            <div class="prediction-bar">
+              <div class="prediction-bar-fill" style="width: 0%"></div>
+            </div>
+          `;
+          
+          predictionsGrid.appendChild(predictionCard);
+          
+          // Animate the confidence bar
+          setTimeout(() => {
+            const barFill = predictionCard.querySelector('.prediction-bar-fill');
+            barFill.style.width = prediction.confidence + '%';
+          }, 300 + (index * 200));
+        });
+        
+        // Show top prediction card if available
+        if (data.topPrediction) {
+          const jobRole = document.getElementById('jobRole');
+          const confidenceBar = document.getElementById('confidenceBar');
+          
+          jobRole.textContent = data.topPrediction.jobRole || 'Unknown';
+          
+          setTimeout(() => {
+            confidenceBar.style.width = (data.topPrediction.careerScore || 0) + '%';
+          }, 800);
+          
+          topPredictionCard.style.display = 'block';
+        }
+      } else {
+        // Fallback for single prediction
+        const jobRole = document.getElementById('jobRole');
+        const confidenceBar = document.getElementById('confidenceBar');
+        
+        jobRole.textContent = data.jobRole || 'Unknown';
+        
+        setTimeout(() => {
+          confidenceBar.style.width = (data.careerScore || 0) + '%';
+        }, 100);
+        
+        topPredictionCard.style.display = 'block';
+      }
+      
+      results.classList.add('show');
+    }
+
+    // Make prediction
+    async function makePrediction(event) {
+      event.preventDefault();
+      
+      const username = document.getElementById('username').value;
+      const cgpa = document.getElementById('cgpa').value;
+      const degree = document.getElementById('degree').value;
+      const major = document.getElementById('major').value;
+      
+      if (!username || !cgpa || !degree || !major || skills.length === 0) {
+        showAlert('Please fill in all fields including username and at least one skill.', 'error');
+        return;
+      }
+      
+      showLoading(true);
+      
+      try {
+        const payload = {
+          username: username,
+          cgpa: parseFloat(cgpa),
+          degree: degree,
+          major: major,
+          skills: skills.join(', ')
+        };
+        
+        const resp = await fetch('/predict_from_input', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify(payload)
+        });
+        
+        if (resp.ok) {
+          const data = await resp.json();
+          displayResults(data);
+          showAlert('Prediction completed successfully!', 'success');
+          console.log('Prediction saved:', data);
+        } else {
+          const errorData = await resp.json().catch(() => ({}));
+          console.error('Prediction failed:', errorData);
+          showAlert('Failed to generate prediction. Please try again.', 'error');
+        }
+      } catch (error) {
+        showAlert('Network error. Please check your connection.', 'error');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      // Set up dropdowns
+      createDropdown('degree', 'degree-dropdown', datasetOptions.degrees);
+      createDropdown('major', 'major-dropdown', datasetOptions.majors);
+      setupSkillsInput();
+      
+      // Ensure username input is working
+      const usernameInput = document.getElementById('username');
+      if (usernameInput) {
+        usernameInput.addEventListener('input', function(e) {
+          console.log('Username input:', e.target.value);
+        });
+        usernameInput.addEventListener('focus', function() {
+          console.log('Username input focused');
+        });
+      }
+      
+      document.getElementById('predictionForm').addEventListener('submit', makePrediction);
+    });
+  </script>
+</body>
+</html>

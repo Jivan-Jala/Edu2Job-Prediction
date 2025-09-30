@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edu2Job - Admin Dashboard</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%); margin:0; padding:20px; color: white; }
+    .container { max-width:1200px; margin:0 auto; }
+    h1 { margin-bottom:16px; }
+    table { width:100%; border-collapse:collapse; background: rgba(255, 255, 255, 0.05); border-radius: 15px; overflow: hidden; backdrop-filter: blur(10px); }
+    th, td { padding:15px 12px; border-bottom:1px solid rgba(255, 255, 255, 0.1); text-align:left; font-size:14px; color: rgba(255, 255, 255, 0.9); }
+    th { background: rgba(102, 126, 234, 0.2); color: #a78bfa; font-weight: 700; }
+    .row { background: transparent; }
+    .badge { padding:6px 12px; border-radius:15px; background: rgba(102, 126, 234, 0.2); color: #a78bfa; font-weight:600; font-size:12px; border: 1px solid rgba(102, 126, 234, 0.3); }
+    .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+    .nav { display:flex; gap:12px; }
+    .btn { padding:10px 16px; background: rgba(102, 126, 234, 0.2); color: #a78bfa; border-radius:12px; text-decoration:none; font-weight:600; border: 1px solid rgba(102, 126, 234, 0.3); transition: all 0.3s ease; }
+    .btn:hover { background: rgba(102, 126, 234, 0.3); transform: translateY(-2px); }
+    
+  </style>
+  </head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>All Profiles</h1>
+      <div class="nav">
+        <a class="btn" href="/profile_front">Profile</a>
+        <a class="btn" href="/prediction_page">Predictions</a>
+      </div>
+    </div>
+    
+    <table>
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Degree</th>
+          <th>Major</th>
+          <th>CGPA</th>
+          <th>Employed</th>
+          <th>Experience</th>
+          <th>Skills</th>
+          <th>Certifications</th>
+          <th>Industry</th>
+          <th>Predicted Role</th>
+          <th>Updated</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in profiles %}
+        <tr class="row">
+          <td>{{ p.username }}</td>
+          <td>{{ p.degree }}</td>
+          <td>{{ p.major }}</td>
+          <td>{{ p.cgpa }}</td>
+          <td>{{ p.employed }}</td>
+          <td>{{ p.experience }}</td>
+          <td>{{ p.skills }}</td>
+          <td>{{ p.certifications }}</td>
+          <td>{{ p.industry_preference }}</td>
+          <td><span class="badge">{{ p.predicted_job_role or '-' }}</span></td>
+          <td>{{ p.updated_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  
+</body>
+</html>
+

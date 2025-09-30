@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Database
+instance/
+*.db
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large ML model files (use Git LFS or store separately)
+*.pkl
+models/backend/artifacts/*.pkl
+backend/artifacts/*.pkl

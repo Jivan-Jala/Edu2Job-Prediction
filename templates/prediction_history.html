@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Edu2Job - Prediction History</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Animated background elements */
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.1) 0%, transparent 50%);
+      animation: backgroundShift 20s ease-in-out infinite;
+    }
+
+    @keyframes backgroundShift {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.8; }
+    }
+
+    /* Enhanced Header */
+    .header {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(25px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 25px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 
+        0 10px 40px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      z-index: 100;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.6), transparent);
+    }
+
+    .logo {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .logo:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+
+    .logo i {
+      color: #667eea;
+      font-size: 28px;
+      filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.3));
+      transition: all 0.3s ease;
+    }
+
+    .logo:hover i {
+      transform: rotate(5deg) scale(1.1);
+      filter: drop-shadow(0 0 15px rgba(102, 126, 234, 0.5));
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 25px;
+      align-items: center;
+    }
+
+    .nav-link {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 10px 20px;
+      border-radius: 15px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      transition: left 0.5s;
+    }
+
+    .nav-link:hover::before {
+      left: 100%;
+    }
+
+    .nav-link:hover {
+      color: #ffffff;
+      background: rgba(102, 126, 234, 0.15);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+    }
+
+    .nav-link.active {
+      background: rgba(102, 126, 234, 0.2);
+      color: #a78bfa;
+      border: 1px solid rgba(102, 126, 234, 0.3);
+    }
+
+    .user-section {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .user-greeting {
+      background: rgba(102, 126, 234, 0.12);
+      color: #a78bfa;
+      padding: 14px 24px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      border: 1px solid rgba(102, 126, 234, 0.25);
+      backdrop-filter: blur(15px);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .user-greeting::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      transition: left 0.5s;
+    }
+
+    .user-greeting:hover::before {
+      left: 100%;
+    }
+
+    .user-greeting:hover {
+      background: rgba(102, 126, 234, 0.18);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .user-greeting i {
+      font-size: 16px;
+      filter: drop-shadow(0 0 5px rgba(167, 139, 250, 0.3));
+    }
+
+    .logout-btn {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      padding: 12px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .logout-btn:hover {
+      background: rgba(239, 68, 68, 0.2);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+    }
+
+    /* Main Layout */
+    .main-layout {
+      display: flex;
+      flex: 1;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 100px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 0;
+      gap: 40px;
+    }
+
+    .sidebar-icon {
+      width: 50px;
+      height: 50px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar-icon::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      transition: left 0.5s;
+    }
+
+    .sidebar-icon:hover::before {
+      left: 100%;
+    }
+
+    .sidebar-icon.active {
+      background: rgba(102, 126, 234, 0.2);
+      color: #a78bfa;
+      border-color: rgba(102, 126, 234, 0.3);
+      transform: scale(1.1);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .sidebar-icon:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .content-container {
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    /* Enhanced History Card */
+    .history-card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(25px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 28px;
+      padding: 60px;
+      color: white;
+      box-shadow: 
+        0 30px 60px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .history-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.8), transparent);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 50px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .history-title {
+      font-size: 36px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 0%, #a0aec0 50%, #667eea 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .history-title i {
+      color: #667eea;
+      font-size: 32px;
+      filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.3));
+    }
+
+    .history-controls {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .filter-select {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 10px 16px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 14px;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: #667eea;
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+
+    .hide-insights-btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 20px;
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+    }
+
+    .hide-insights-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .hide-insights-btn i {
+      font-size: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 25px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.5), transparent);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: #667eea;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Enhanced Table */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 24px;
+      box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: transparent;
+      border-radius: 24px;
+      overflow: hidden;
+    }
+
+    th {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.25), rgba(118, 75, 162, 0.25));
+      padding: 24px 20px;
+      text-align: left;
+      font-weight: 800;
+      font-size: 15px;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 3px solid rgba(102, 126, 234, 0.4);
+      position: relative;
+    }
+
+    th::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    }
+
+    td {
+      padding: 24px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.9);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.06);
+      transform: scale(1.01);
+    }
+
+    tr:hover {
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.1);
+    }
+
+    .prediction-badge {
+      background: rgba(102, 126, 234, 0.2);
+      color: #a78bfa;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(102, 126, 234, 0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    .username-badge {
+      background: rgba(255, 119, 198, 0.2);
+      color: #ff77c6;
+      padding: 6px 12px;
+      border-radius: 15px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 119, 198, 0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    .skills-cell {
+      max-width: 200px;
+    }
+
+    .skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .skill-item {
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.8);
+      padding: 4px 12px;
+      border-radius: 15px;
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .date-cell {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 25px;
+      opacity: 0.5;
+      color: #a78bfa;
+    }
+
+    .empty-title {
+      font-size: 24px;
+      margin-bottom: 15px;
+      color: white;
+      font-weight: 600;
+    }
+
+    .empty-text {
+      font-size: 16px;
+      margin-bottom: 30px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .empty-action {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 16px 32px;
+      border-radius: 20px;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 
+        0 10px 30px rgba(102, 126, 234, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .empty-action::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .empty-action:hover::before {
+      left: 100%;
+    }
+
+    .empty-action:hover {
+      transform: translateY(-3px);
+      box-shadow: 
+        0 15px 40px rgba(102, 126, 234, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    /* Refresh Button */
+    .refresh-btn {
+      background: rgba(102, 126, 234, 0.2);
+      border: 1px solid rgba(102, 126, 234, 0.3);
+      color: #a78bfa;
+      padding: 12px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    .refresh-btn:hover {
+      background: rgba(102, 126, 234, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .refresh-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Enhanced Responsive Design */
+    @media (max-width: 1200px) {
+      .header-nav .nav-links {
+        gap: 15px;
+      }
+      
+      .nav-link {
+        padding: 8px 16px;
+        font-size: 14px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        padding: 20px;
+        flex-direction: column;
+        gap: 20px;
+      }
+      
+      .header-nav {
+        order: 2;
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .user-section {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+      
+      .nav-link {
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+      
+      .main-content {
+        padding: 20px;
+      }
+      
+      .history-card {
+        padding: 30px 20px;
+      }
+      
+      .history-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+      }
+      
+      .history-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+      }
+      
+      table {
+        font-size: 12px;
+      }
+      
+      th, td {
+        padding: 15px 12px;
+      }
+
+      .sidebar {
+        width: 80px;
+      }
+
+      .sidebar-icon {
+        width: 45px;
+        height: 45px;
+        font-size: 18px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .filter-group {
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .filter-select {
+        width: 100%;
+      }
+      
+      .history-controls {
+        flex-direction: column;
+        gap: 15px;
+      }
+    }
+
+    /* Analytics Dashboard */
+    .analytics-dashboard {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 25px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .analytics-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(15px);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .analytics-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.6), transparent);
+    }
+
+    .analytics-card:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .analytics-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #667eea;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      filter: drop-shadow(0 0 5px rgba(102, 126, 234, 0.3));
+    }
+
+    .analytics-title i {
+      color: #667eea;
+      font-size: 16px;
+      filter: drop-shadow(0 0 5px rgba(102, 126, 234, 0.3));
+    }
+
+    .analytics-container {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+
+    @media (min-width: 1200px) {
+      .analytics-dashboard {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .chart-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 30px;
+      backdrop-filter: blur(15px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.6), transparent);
+    }
+
+    .chart-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #667eea;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chart-title i {
+      font-size: 18px;
+      filter: drop-shadow(0 0 5px rgba(102, 126, 234, 0.3));
+    }
+
+    .chart-container {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+
+    .chart-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 300px;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 16px;
+      font-style: italic;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 20px;
+      justify-content: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .insight-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+
+    .insight-card:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .insight-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: #667eea;
+      margin-bottom: 8px;
+    }
+
+    .insight-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Enhanced Header -->
+  <div class="header">
+    <div class="logo">
+      <i class="fas fa-graduation-cap"></i>
+      Edu2Job
+    </div>
+    
+    <div class="header-nav">
+      <div class="nav-links">
+        <a href="/profile_front" class="nav-link" title="Profile Management">
+          <i class="fas fa-user-edit"></i>
+          Profile
+        </a>
+        <a href="/prediction_page" class="nav-link" title="Make New Prediction">
+          <i class="fas fa-plus-circle"></i>
+          Predict
+        </a>
+        <a href="/prediction_history" class="nav-link active" title="View Prediction History">
+          <i class="fas fa-history"></i>
+          History
+        </a>
+      </div>
+    </div>
+    
+    <div class="user-section">
+      <div class="user-greeting">
+        <i class="fas fa-user-circle"></i>
+        <span>Welcome back!</span>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Logout">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="main-layout">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-icon" title="Profile" onclick="window.location.href='/profile_front'">
+        <i class="fas fa-user"></i>
+      </div>
+      <div class="sidebar-icon" title="Add Prediction" onclick="window.location.href='/prediction_page'">
+        <i class="fas fa-plus"></i>
+      </div>
+      <div class="sidebar-icon active" title="Prediction History">
+        <i class="fas fa-history"></i>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="content-container">
+        <div class="history-card">
+          <div class="history-header">
+            <div class="history-title">
+              <i class="fas fa-chart-line"></i>
+              Prediction History
+            </div>
+            <div class="history-controls">
+              <div class="filter-group">
+                <select class="filter-select" id="sortFilter" onchange="applyFilters()">
+                  <option value="newest">Sort by Date (Newest)</option>
+                  <option value="oldest">Sort by Date (Oldest)</option>
+                  <option value="confidence">Sort by Confidence</option>
+                </select>
+                <select class="filter-select" id="roleFilter" onchange="applyFilters()">
+                  <option value="all">All Roles</option>
+                  <option value="Software Engineer">Software Engineer</option>
+                  <option value="Data Analyst">Data Analyst</option>
+                  <option value="ML Engineer">ML Engineer</option>
+                </select>
+              </div>
+              <button onclick="loadPredictionHistory()" class="refresh-btn" title="Refresh Data">
+                <i class="fas fa-sync-alt"></i>
+                Refresh
+              </button>
+              <button class="hide-insights-btn" id="hideInsightsBtn" onclick="toggleInsights()">
+                <i class="fas fa-eye-slash"></i>
+                Hide Insights
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="statsGrid" style="display: none;">
+            <div class="stat-card">
+              <div class="stat-value" id="totalPredictions">0</div>
+              <div class="stat-label">Total Predictions</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="avgConfidence">0%</div>
+              <div class="stat-label">Avg Confidence</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="topRole">-</div>
+              <div class="stat-label">Most Predicted Role</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="lastPrediction">-</div>
+              <div class="stat-label">Last Prediction</div>
+            </div>
+          </div>
+          
+          <div id="loading-indicator" style="display: none; text-align: center; padding: 20px; color: rgba(255,255,255,0.7);">
+            <i class="fas fa-spinner fa-spin" style="margin-right: 10px;"></i>
+            Loading prediction history...
+          </div>
+          
+          <div class="table-container">
+            <table id="historyTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Username</th>
+                  <th>Degree</th>
+                  <th>Major</th>
+                  <th>CGPA</th>
+                  <th>Skills</th>
+                  <th>Prediction</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <!-- History data will be loaded here -->
+              </tbody>
+            </table>
+          </div>
+
+          <div id="emptyState" class="empty-state" style="display: none;">
+            <div class="empty-icon">
+              <i class="fas fa-history"></i>
+            </div>
+            <div class="empty-title">No Predictions Yet</div>
+            <div class="empty-text">You haven't made any predictions yet. Start by creating your first prediction!</div>
+            <a href="/prediction_page" class="empty-action">Make Prediction</a>
+          </div>
+
+          <!-- Analytics Dashboard -->
+          <div class="analytics-dashboard" id="analyticsDashboard" style="display: none;">
+            <div class="analytics-card">
+              <div class="analytics-title">
+                <i class="fas fa-chart-bar"></i>
+                Predictions by Role
+              </div>
+              <div class="analytics-container">
+                <canvas id="predictionsByRoleChart"></canvas>
+              </div>
+            </div>
+
+            <div class="analytics-card">
+              <div class="analytics-title">
+                <i class="fas fa-chart-pie"></i>
+                Skills Distribution
+              </div>
+              <div class="analytics-container">
+                <canvas id="skillsDistributionChart"></canvas>
+              </div>
+            </div>
+
+            <div class="analytics-card">
+              <div class="analytics-title">
+                <i class="fas fa-chart-pie"></i>
+                Predictions by Industry
+              </div>
+              <div class="analytics-container">
+                <canvas id="predictionsByIndustryChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const authToken = sessionStorage.getItem('jwt');
+    let allHistoryData = [];
+
+    // Logout function
+    function logout() {
+      sessionStorage.removeItem('jwt');
+      window.location.href = '/login_page';
+    }
+
+    // Toggle insights visibility
+    function toggleInsights() {
+      const analyticsDashboard = document.getElementById('analyticsDashboard');
+      const statsGrid = document.getElementById('statsGrid');
+      const hideBtn = document.getElementById('hideInsightsBtn');
+      
+      if (analyticsDashboard.style.display === 'none') {
+        analyticsDashboard.style.display = 'grid';
+        statsGrid.style.display = 'grid';
+        hideBtn.innerHTML = '<i class="fas fa-eye-slash"></i> Hide Insights';
+      } else {
+        analyticsDashboard.style.display = 'none';
+        statsGrid.style.display = 'none';
+        hideBtn.innerHTML = '<i class="fas fa-eye"></i> Show Insights';
+      }
+    }
+
+    // Apply filters to the data
+    function applyFilters() {
+      const sortFilter = document.getElementById('sortFilter').value;
+      const roleFilter = document.getElementById('roleFilter').value;
+      
+      let filteredData = [...allHistoryData];
+      
+      // Filter by role
+      if (roleFilter !== 'all') {
+        filteredData = filteredData.filter(item => item.prediction === roleFilter);
+      }
+      
+      // Sort data
+      switch (sortFilter) {
+        case 'newest':
+          filteredData.sort((a, b) => new Date(b.date) - new Date(a.date));
+          break;
+        case 'oldest':
+          filteredData.sort((a, b) => new Date(a.date) - new Date(b.date));
+          break;
+        case 'confidence':
+          filteredData.sort((a, b) => (b.confidence || 0) - (a.confidence || 0));
+          break;
+      }
+      
+      displayHistory(filteredData);
+    }
+
+    // Calculate and display statistics
+    function updateStatistics(history) {
+      if (history.length === 0) {
+        document.getElementById('statsGrid').style.display = 'none';
+        document.getElementById('analyticsDashboard').style.display = 'none';
+        return;
+      }
+      
+      document.getElementById('statsGrid').style.display = 'grid';
+      document.getElementById('analyticsDashboard').style.display = 'grid';
+      
+      // Total predictions
+      document.getElementById('totalPredictions').textContent = history.length;
+      
+      // Average confidence
+      const avgConfidence = history.reduce((sum, item) => sum + (item.confidence || 0), 0) / history.length;
+      document.getElementById('avgConfidence').textContent = Math.round(avgConfidence) + '%';
+      
+      // Most predicted role
+      const roleCounts = {};
+      history.forEach(item => {
+        roleCounts[item.prediction] = (roleCounts[item.prediction] || 0) + 1;
+      });
+      const topRole = Object.keys(roleCounts).reduce((a, b) => roleCounts[a] > roleCounts[b] ? a : b, '');
+      document.getElementById('topRole').textContent = topRole || '-';
+      
+      // Last prediction date
+      const lastDate = history.length > 0 ? history[0].date.split(',')[0] : '-';
+      document.getElementById('lastPrediction').textContent = lastDate;
+
+      // Create charts
+      createCharts(history);
+    }
+
+    // Create all charts
+    function createCharts(history) {
+      createPredictionsByRoleChart(history);
+      createSkillsDistributionChart(history);
+      createPredictionsByIndustryChart(history);
+    }
+
+    // Predictions by Role Bar Chart
+    function createPredictionsByRoleChart(history) {
+      const ctx = document.getElementById('predictionsByRoleChart').getContext('2d');
+      
+      // Count role frequencies
+      const roleCounts = {};
+      history.forEach(item => {
+        const role = item.prediction || 'Unknown';
+        roleCounts[role] = (roleCounts[role] || 0) + 1;
+      });
+
+      // If no role data, use actual job roles from dataset
+      if (Object.keys(roleCounts).length === 0 || (Object.keys(roleCounts).length === 1 && Object.keys(roleCounts)[0] === 'Unknown')) {
+        // Use actual job role distribution from the dataset
+        const datasetRoles = {
+          'Financial Analyst': 44,
+          'Design Engineer': 42,
+          'Electronics Engineer': 40,
+          'Backend Developer': 35,
+          'Accountant': 34,
+          'Economist': 34,
+          'Investment Banker': 34,
+          'Data Analyst': 33,
+          'Electrical Engineer': 32,
+          'Software Engineer': 32
+        };
+        Object.assign(roleCounts, datasetRoles);
+      }
+
+      const labels = Object.keys(roleCounts);
+      const data = Object.values(roleCounts);
+      
+      // Website color theme - gradient colors matching the design
+      const colors = [
+        'rgba(102, 126, 234, 0.8)',   // Primary blue
+        'rgba(118, 75, 162, 0.8)',   // Purple
+        'rgba(240, 147, 251, 0.8)',  // Pink
+        'rgba(34, 197, 94, 0.8)',    // Green
+        'rgba(251, 191, 36, 0.8)',   // Yellow
+        'rgba(239, 68, 68, 0.8)',    // Red
+        'rgba(14, 165, 233, 0.8)',   // Light blue
+        'rgba(168, 85, 247, 0.8)'    // Violet
+      ];
+
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Count',
+            data: data,
+            backgroundColor: colors.slice(0, labels.length),
+            borderColor: colors.slice(0, labels.length).map(color => color.replace('0.8', '1')),
+            borderWidth: 2,
+            borderRadius: 8,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { 
+                color: 'rgba(255, 255, 255, 0.8)',
+                stepSize: 1,
+                font: { weight: '600' }
+              },
+              grid: { 
+                color: 'rgba(255, 255, 255, 0.1)',
+                drawBorder: false
+              }
+            },
+            x: {
+              ticks: { 
+                color: 'rgba(255, 255, 255, 0.8)',
+                maxRotation: 45,
+                minRotation: 0,
+                font: { weight: '600' }
+              },
+              grid: { 
+                color: 'rgba(255, 255, 255, 0.1)',
+                drawBorder: false
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              titleColor: '#fff',
+              bodyColor: '#fff',
+              borderColor: 'rgba(102, 126, 234, 0.8)',
+              borderWidth: 1,
+              cornerRadius: 8,
+              displayColors: false
+            }
+          },
+          animation: {
+            duration: 1000,
+            easing: 'easeOutQuart'
+          }
+        }
+      });
+    }
+
+    // Confidence Over Time Line Chart
+    function createConfidenceChart(history) {
+      const ctx = document.getElementById('confidenceChart').getContext('2d');
+      
+      // Sort by date and extract confidence
+      const sortedHistory = [...history].sort((a, b) => new Date(a.date) - new Date(b.date));
+      const labels = sortedHistory.map(item => {
+        const date = new Date(item.date);
+        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      });
+      const confidenceData = sortedHistory.map(item => item.confidence || 0);
+
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Confidence %',
+            data: confidenceData,
+            borderColor: 'rgba(102, 126, 234, 1)',
+            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: 'rgba(102, 126, 234, 1)',
+            pointBorderColor: 'rgba(255, 255, 255, 1)',
+            pointBorderWidth: 2,
+            pointRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { color: 'rgba(255, 255, 255, 0.7)' },
+              grid: { color: 'rgba(255, 255, 255, 0.1)' }
+            },
+            x: {
+              ticks: { color: 'rgba(255, 255, 255, 0.7)' },
+              grid: { color: 'rgba(255, 255, 255, 0.1)' }
+            }
+          },
+          plugins: {
+            legend: {
+              labels: { color: 'rgba(255, 255, 255, 0.8)' }
+            }
+          }
+        }
+      });
+    }
+
+    // Monthly Predictions Bar Chart
+    function createMonthlyChart(history) {
+      const ctx = document.getElementById('monthlyChart').getContext('2d');
+      
+      // Group by month
+      const monthlyData = {};
+      history.forEach(item => {
+        const date = new Date(item.date);
+        const monthKey = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+        monthlyData[monthKey] = (monthlyData[monthKey] || 0) + 1;
+      });
+
+      const labels = Object.keys(monthlyData);
+      const data = Object.values(monthlyData);
+
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Predictions',
+            data: data,
+            backgroundColor: 'rgba(102, 126, 234, 0.8)',
+            borderColor: 'rgba(102, 126, 234, 1)',
+            borderWidth: 2,
+            borderRadius: 8,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { color: 'rgba(255, 255, 255, 0.7)' },
+              grid: { color: 'rgba(255, 255, 255, 0.1)' }
+            },
+            x: {
+              ticks: { color: 'rgba(255, 255, 255, 0.7)' },
+              grid: { color: 'rgba(255, 255, 255, 0.1)' }
+            }
+          },
+          plugins: {
+            legend: {
+              labels: { color: 'rgba(255, 255, 255, 0.8)' }
+            }
+          }
+        }
+      });
+    }
+
+    // Skills Distribution Pie Chart
+    function createSkillsDistributionChart(history) {
+      const ctx = document.getElementById('skillsDistributionChart').getContext('2d');
+      
+      // Count skills frequency
+      const skillCounts = {};
+      history.forEach(item => {
+        if (item.skills && Array.isArray(item.skills)) {
+          item.skills.forEach(skill => {
+            const trimmedSkill = skill.trim();
+            // Filter out empty skills, "None", and single characters
+            if (trimmedSkill && trimmedSkill.length > 1 && trimmedSkill.toLowerCase() !== 'none') {
+              skillCounts[trimmedSkill] = (skillCounts[trimmedSkill] || 0) + 1;
+            }
+          });
+        }
+      });
+
+      // If no skills data, use actual skills from dataset
+      if (Object.keys(skillCounts).length === 0) {
+        // Use actual skills distribution from the dataset
+        const datasetSkills = {
+          'MATLAB': 150,
+          'SQL': 143,
+          'Python': 130,
+          'Financial Modeling': 85,
+          'Accounting': 82,
+          'Excel': 81,
+          'Risk Analysis': 80,
+          'C Programming': 80,
+          'Thermodynamics': 79,
+          'SolidWorks': 76,
+          'Machine Learning': 75,
+          'Data Analysis': 70,
+          'Java': 68,
+          'Statistics': 65,
+          'AutoCAD': 60,
+          'C++': 55,
+          'R': 50,
+          'Econometrics': 45,
+          'Circuit Design': 40,
+          'Embedded Systems': 35
+        };
+        Object.assign(skillCounts, datasetSkills);
+      }
+
+      // Get top 10 skills for pie chart
+      const sortedSkills = Object.entries(skillCounts)
+        .sort(([,a], [,b]) => b - a)
+        .slice(0, 10);
+
+      const labels = sortedSkills.map(([skill]) => skill);
+      const data = sortedSkills.map(([, count]) => count);
+      
+      // Website color theme - matching the gradient and glass-morphism style
+      const colors = [
+        'rgba(102, 126, 234, 0.8)',   // Primary blue
+        'rgba(118, 75, 162, 0.8)',   // Purple
+        'rgba(240, 147, 251, 0.8)',  // Pink
+        'rgba(34, 197, 94, 0.8)',    // Green
+        'rgba(251, 191, 36, 0.8)',   // Yellow
+        'rgba(239, 68, 68, 0.8)',    // Red
+        'rgba(14, 165, 233, 0.8)',   // Light blue
+        'rgba(168, 85, 247, 0.8)',   // Violet
+        'rgba(255, 159, 67, 0.8)',   // Orange
+        'rgba(75, 192, 192, 0.8)'    // Teal
+      ];
+
+      new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: data,
+            backgroundColor: colors.slice(0, labels.length),
+            borderColor: 'rgba(255, 255, 255, 0.8)',
+            borderWidth: 2,
+            hoverOffset: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: 'rgba(255, 255, 255, 0.8)',
+                font: { 
+                  size: 11,
+                  weight: '600'
+                },
+                usePointStyle: true,
+                padding: 15,
+                generateLabels: function(chart) {
+                  const data = chart.data;
+                  if (data.labels.length && data.datasets.length) {
+                    return data.labels.map((label, i) => {
+                      const meta = chart.getDatasetMeta(0);
+                      const style = meta.controller.getStyle(i);
+                      return {
+                        text: label,
+                        fillStyle: style.backgroundColor,
+                        strokeStyle: style.borderColor,
+                        lineWidth: style.borderWidth,
+                        pointStyle: 'circle',
+                        hidden: isNaN(data.datasets[0].data[i]) || meta.data[i].hidden,
+                        index: i
+                      };
+                    });
+                  }
+                  return [];
+                }
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              titleColor: '#fff',
+              bodyColor: '#fff',
+              borderColor: 'rgba(102, 126, 234, 0.8)',
+              borderWidth: 1,
+              cornerRadius: 8,
+              displayColors: true,
+              callbacks: {
+                label: function(context) {
+                  const label = context.label || '';
+                  const value = context.parsed;
+                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                  const percentage = ((value / total) * 100).toFixed(1);
+                  return `${label}: ${value} (${percentage}%)`;
+                }
+              }
+            }
+          },
+          animation: {
+            animateRotate: true,
+            animateScale: true,
+            duration: 1000,
+            easing: 'easeOutQuart'
+          },
+          elements: {
+            arc: {
+              borderWidth: 2,
+              borderColor: '#fff'
+            }
+          }
+        }
+      });
+    }
+
+    // Predictions by Industry Pie Chart
+    function createPredictionsByIndustryChart(history) {
+      const ctx = document.getElementById('predictionsByIndustryChart').getContext('2d');
+      
+      // Count industry frequencies from the dataset
+      const industryCounts = {};
+      history.forEach(item => {
+        // Get industry from the prediction data
+        const industry = item.industry_preference || item.industry || 'Unknown';
+        industryCounts[industry] = (industryCounts[industry] || 0) + 1;
+      });
+
+      // If no industry data in history, use actual dataset industries
+      if (Object.keys(industryCounts).length === 0 || (Object.keys(industryCounts).length === 1 && Object.keys(industryCounts)[0] === 'Unknown')) {
+        // Use actual industry preferences from the dataset
+        const datasetIndustries = {
+          'Manufacturing': 110,
+          'Education': 106,
+          'IT': 105,
+          'Finance': 95,
+          'Research': 84
+        };
+        
+        Object.assign(industryCounts, datasetIndustries);
+      }
+
+      const labels = Object.keys(industryCounts);
+      const data = Object.values(industryCounts);
+      
+      // Website color theme - matching the gradient and glass-morphism style
+      const colors = [
+        'rgba(102, 126, 234, 0.8)',   // Primary blue
+        'rgba(118, 75, 162, 0.8)',   // Purple
+        'rgba(240, 147, 251, 0.8)',  // Pink
+        'rgba(34, 197, 94, 0.8)',    // Green
+        'rgba(251, 191, 36, 0.8)',   // Yellow
+        'rgba(239, 68, 68, 0.8)',    // Red
+        'rgba(14, 165, 233, 0.8)',   // Light blue
+        'rgba(168, 85, 247, 0.8)'    // Violet
+      ];
+
+      new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: data,
+            backgroundColor: colors.slice(0, labels.length),
+            borderColor: 'rgba(255, 255, 255, 0.8)',
+            borderWidth: 2,
+            hoverOffset: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: 'rgba(255, 255, 255, 0.8)',
+                font: { 
+                  size: 12,
+                  weight: '600'
+                },
+                usePointStyle: true,
+                padding: 20,
+                generateLabels: function(chart) {
+                  const data = chart.data;
+                  if (data.labels.length && data.datasets.length) {
+                    return data.labels.map((label, i) => {
+                      const meta = chart.getDatasetMeta(0);
+                      const style = meta.controller.getStyle(i);
+                      return {
+                        text: label,
+                        fillStyle: style.backgroundColor,
+                        strokeStyle: style.borderColor,
+                        lineWidth: style.borderWidth,
+                        pointStyle: 'circle',
+                        hidden: isNaN(data.datasets[0].data[i]) || meta.data[i].hidden,
+                        index: i
+                      };
+                    });
+                  }
+                  return [];
+                }
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              titleColor: '#fff',
+              bodyColor: '#fff',
+              borderColor: 'rgba(102, 126, 234, 0.8)',
+              borderWidth: 1,
+              cornerRadius: 8,
+              displayColors: true,
+              callbacks: {
+                label: function(context) {
+                  const label = context.label || '';
+                  const value = context.parsed;
+                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                  const percentage = ((value / total) * 100).toFixed(1);
+                  return `${label}: ${value} (${percentage}%)`;
+                }
+              }
+            }
+          },
+          animation: {
+            animateRotate: true,
+            animateScale: true,
+            duration: 1000,
+            easing: 'easeOutQuart'
+          },
+          elements: {
+            arc: {
+              borderWidth: 2,
+              borderColor: '#fff'
+            }
+          }
+        }
+      });
+    }
+
+    // Load prediction history from server
+    async function loadPredictionHistory() {
+      const loadingIndicator = document.getElementById('loading-indicator');
+      const tableContainer = document.querySelector('.table-container');
+      const emptyState = document.getElementById('emptyState');
+      
+      try {
+        // Show loading state
+        loadingIndicator.style.display = 'block';
+        tableContainer.style.display = 'none';
+        emptyState.style.display = 'none';
+
+        if (!authToken) {
+          console.error('No authentication token found');
+          showEmptyState();
+          return;
+        }
+
+        const response = await fetch('/api/prediction_history', {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${authToken}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log('Prediction history data:', data);
+        
+        if (data.error) {
+          throw new Error(data.error);
+        }
+
+        allHistoryData = data.history || [];
+        updateStatistics(allHistoryData);
+        displayHistory(allHistoryData);
+      } catch (error) {
+        console.error('Error loading prediction history:', error);
+        showEmptyState();
+      } finally {
+        // Hide loading state
+        loadingIndicator.style.display = 'none';
+        tableContainer.style.display = 'block';
+      }
+    }
+
+    // Display history in table
+    function displayHistory(history) {
+      const tbody = document.getElementById('historyBody');
+      const emptyState = document.getElementById('emptyState');
+      
+      if (history.length === 0) {
+        showEmptyState();
+        return;
+      }
+
+      tbody.innerHTML = history.map((item, index) => `
+        <tr style="animation: fadeInUp 0.5s ease-out ${index * 0.1}s both;">
+          <td class="date-cell">
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-weight: 600; color: #667eea;">${item.date.split(',')[0]}</span>
+              <span style="font-size: 12px; color: rgba(255,255,255,0.6);">${item.date.split(',')[1]?.trim()}</span>
+            </div>
+          </td>
+          <td><span class="username-badge">${item.username || '-'}</span></td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <i class="fas fa-graduation-cap" style="color: #667eea; font-size: 12px;"></i>
+              <span>${item.degree || '-'}</span>
+            </div>
+          </td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <i class="fas fa-book" style="color: #667eea; font-size: 12px;"></i>
+              <span>${item.major || '-'}</span>
+            </div>
+          </td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <i class="fas fa-star" style="color: #fbbf24; font-size: 12px;"></i>
+              <span style="font-weight: 600;">${item.cgpa || '-'}</span>
+            </div>
+          </td>
+          <td class="skills-cell">
+            <div class="skills-list">
+              ${item.skills && item.skills.length > 0 
+                ? item.skills.slice(0, 3).map(skill => `<span class="skill-item">${skill.trim()}</span>`).join('') +
+                  (item.skills.length > 3 ? `<span class="skill-item" style="background: rgba(102, 126, 234, 0.1); color: #667eea;">+${item.skills.length - 3} more</span>` : '')
+                : '<span class="skill-item" style="opacity: 0.5;">No skills</span>'
+              }
+            </div>
+          </td>
+          <td>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <span class="prediction-badge">${item.prediction}</span>
+              ${item.confidence ? `
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <div style="width: 60px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden;">
+                    <div style="width: ${item.confidence}%; height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 2px;"></div>
+                  </div>
+                  <span style="font-size: 12px; color: rgba(255,255,255,0.7); font-weight: 600;">${item.confidence}%</span>
+                </div>
+              ` : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      emptyState.style.display = 'none';
+    }
+
+    // Show empty state
+    function showEmptyState() {
+      document.getElementById('historyBody').innerHTML = '';
+      document.getElementById('emptyState').style.display = 'block';
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      loadPredictionHistory();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+Flask
+Flask-SQLAlchemy
+Flask-Bcrypt
+Flask-JWT-Extended
+Flask-CORS
+scikit-learn
+pandas
+numpy
+joblib
+imbalanced-learn
+scipy
